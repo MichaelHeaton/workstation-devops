@@ -10,12 +10,14 @@
       ansible.builtin.command: command -v tsh
       register: teleport_tsh_check
       changed_when: false
+      check_mode: false
       failed_when: false
 
     - name: Check fzf is on PATH
       ansible.builtin.command: command -v fzf
       register: teleport_fzf_check
       changed_when: false
+      check_mode: false
       failed_when: false
 
     - name: Remind when tsh is missing
@@ -54,8 +56,9 @@
       when: dry_run | default(false) | bool
 
     - name: Source Teleport helpers from zshrc
-      ansible.builtin.blockinfile:
+      ansible.builtin.blockinfile:  # noqa: risky-file-permissions
         path: "{{ ansible_facts['env']['HOME'] }}/.zshrc"
+        create: true
         marker: "# {mark} ANSIBLE MANAGED - workstation-devops teleport"
         block: |
           # Teleport fzf helpers (workstation-devops work profile)

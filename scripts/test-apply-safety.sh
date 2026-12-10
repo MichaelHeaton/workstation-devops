@@ -35,6 +35,13 @@ ansible-playbook site.yml \
   -e workstation_profile=personal \
   -e skip_profile_prompt=true
 
+echo "==> site.yml personal check mode (full playbook, --check, no writes; LAB-1231)"
+# Read-only probes run here (check_mode: false); a task that fails only in check mode fails this step.
+ansible-playbook site.yml \
+  --check \
+  -e workstation_profile=personal \
+  -e skip_profile_prompt=true
+
 echo "==> Makefile recipes"
 make -n dry-run >/dev/null
 make -n apply 2>&1 | grep -q 'logs/apply-'

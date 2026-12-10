@@ -16,6 +16,7 @@ make dry-run       # full personal/work preview (uses ~/.workstation_profile if 
 | `tests/playbooks/personal-chezmoi-identity.yml` | Personal profile must not hit undefined `full_name` / `work_email` in `site.yml` identity merge |
 | `tests/playbooks/render-shell-templates.yml` | `shell_*.zsh.j2`, `vault_functions.zsh.j2`, and `klam_aliases.zsh` must pass `zsh -n`; generated aliases export `VAULT_CLUSTER`; `starship.toml` parses when starship is installed |
 | `site.yml` with `dry_run=true` | End-to-end Jinja evaluation for personal profile |
+| `site.yml` with `--check` | Full personal playbook in Ansible check mode: read-only probes run, nothing is written, and a task that fails only in check mode fails the test (LAB-1231) |
 | `make -n apply` | Apply target tees to `logs/apply-*.log` (survives terminal resets) |
 
 ## Apply logging

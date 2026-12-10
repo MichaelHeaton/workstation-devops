@@ -49,7 +49,7 @@
       loop_control:
         label: "{{ item.id }}"
       when:
-        - dry_run | default(false) | bool
+        - workstation_preview | default(false) | bool
         - mac_dmg_apps_install | default(false) | bool
         - mac_dmg_apps_needed | default([]) | length > 0
 
@@ -63,7 +63,7 @@
       loop_control:
         label: "{{ item.id }}"
       when:
-        - dry_run | default(false) | bool
+        - workstation_preview | default(false) | bool
         - not (mac_dmg_apps_install | default(false) | bool)
         - mac_dmg_apps_needed | default([]) | length > 0
 

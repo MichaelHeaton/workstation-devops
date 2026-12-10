@@ -37,6 +37,40 @@ make dry-run    # preview changes
 make apply      # apply (installs missing items only when profile allows)
 ```
 
+## Keeping a workstation in sync (run the full playbook)
+
+On Michael's workstations the **full** playbook runs every time; it is what keeps the machines in sync with
+each other. Tag-scoped runs (`TAGS=...`, `--tags aws`) are for other places, not for a workstation catch-up.
+Every task checks whether it needs to act and does nothing when the machine already matches, so a full run
+on an up-to-date machine reports `changed=0`. **A full run that is slow, fails, or reports a change when
+nothing changed is a bug to investigate**: either a task is not idempotent or its check is wrong. Fix the
+task; do not work around it with tags.
+
+1. Check mode first. It writes nothing and shows the drift (file and template diffs, plus "(dry-run)" lines
+   for installs and clones it would do). From the repo folder on `main`:
+
+   ```bash
+   ansible-playbook site.yml -i inventory/localhost.yml -e workstation_profile=personal --check --diff 2>&1 | tee ~/workstation-check.log
+   ```
+
+   With `-e workstation_profile=...` it does not prompt (without it, and with no `~/.workstation_profile`,
+   it asks you to confirm the detected profile; press Enter). It does not ask for a sudo password. It ends
+   with a `PLAY RECAP` line; read every `changed` and `failed` task.
+2. Apply:
+
+   ```bash
+   make apply
+   ```
+
+   No prompts unless a new PKG cask needs the macOS installer; then run `make apply ASK_BECOME=1`, which
+   asks for your sudo (BECOME) password once.
+3. Check again with the command from step 1. A converged machine shows `changed=0 failed=0`.
+
+`make dry-run` (`-e dry_run=true`) is a lighter preview: it skips the write tasks and prints "Would ..."
+lines instead of diffs. Read-only probes (`brew list`, `command -v`, `git status`, `chezmoi diff`) carry
+`check_mode: false`, so they run under `--check` too and the later "already in place" gates see the real
+machine.
+
 ## Profiles
 
 | Profile | Typical machine | Extra installs |

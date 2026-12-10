@@ -19,6 +19,7 @@
       ansible.builtin.command: command -v klam
       register: klam_cli_check
       changed_when: false
+      check_mode: false
       failed_when: false
 
     - name: Record whether KLAM CLI needs install
@@ -29,6 +30,7 @@
       ansible.builtin.command: python3 -m site --user-base
       register: klam_python_user_base
       changed_when: false
+      check_mode: false
       when: klam_install_needed | bool
 
     - name: Show KLAM pip install plan (dry-run)
@@ -38,7 +40,7 @@
           (user={{ work_username }}, index={{ klam_artifactory_host }}/{{ klam_artifactory_pypi_path }}).
           Pass -e klam_artifactory_api_key=... from your Artifactory profile API key.
       when:
-        - dry_run | default(false) | bool
+        - workstation_preview | default(false) | bool
         - klam_install_needed | bool
 
     - name: KLAM install skipped — Artifactory API key not provided
@@ -57,6 +59,7 @@
       ansible.builtin.command: command -v pip3
       register: klam_pip3_check
       changed_when: false
+      check_mode: false
       when:
         - klam_install_needed | bool
         - klam_artifactory_api_key_resolved | length > 0
@@ -209,8 +212,9 @@
       when: dry_run | default(false) | bool
 
     - name: Source KLAM aliases from zshrc
-      ansible.builtin.blockinfile:
+      ansible.builtin.blockinfile:  # noqa: risky-file-permissions
         path: "{{ ansible_facts['env']['HOME'] }}/.zshrc"
+        create: true
         marker: "# {mark} ANSIBLE MANAGED - workstation-devops klam"
         block: |
           # KLAM AWS credential aliases (workstation-devops work profile)

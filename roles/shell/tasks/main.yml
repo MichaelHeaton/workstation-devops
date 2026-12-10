@@ -12,8 +12,9 @@
         - "'shell' in workstation_tags"
 
     - name: Deploy common shell fragment to zshrc
-      ansible.builtin.blockinfile:
+      ansible.builtin.blockinfile:  # noqa: risky-file-permissions
         path: "{{ ansible_facts['env']['HOME'] }}/.zshrc"
+        create: true
         marker: "# {mark} ANSIBLE MANAGED - workstation-devops shell-common"
         block: "{{ lookup('template', 'shell_common.zsh.j2') }}"
         insertafter: EOF
@@ -33,8 +34,9 @@
         - "'work' in workstation_tags"
 
     - name: Deploy work shell fragment to zshrc
-      ansible.builtin.blockinfile:
+      ansible.builtin.blockinfile:  # noqa: risky-file-permissions
         path: "{{ ansible_facts['env']['HOME'] }}/.zshrc"
+        create: true
         marker: "# {mark} ANSIBLE MANAGED - workstation-devops shell-work"
         block: "{{ lookup('template', 'shell_work.zsh.j2') }}"
         insertafter: EOF
@@ -84,15 +86,15 @@
       ansible.builtin.debug:
         msg: >-
           Would add personal shell block to ~/.zshrc
-          (AWS_REGION={{ personal_aws_region }},
-          TF_STATE_BUCKET_NAME={{ personal_tf_state_bucket }}; no AWS_PROFILE default).
+          (AWS_REGION={{ personal_aws_region }}; no AWS_PROFILE default).
       when:
         - dry_run | default(false) | bool
         - "'home' in workstation_tags"
 
     - name: Deploy personal shell fragment to zshrc
-      ansible.builtin.blockinfile:
+      ansible.builtin.blockinfile:  # noqa: risky-file-permissions
         path: "{{ ansible_facts['env']['HOME'] }}/.zshrc"
+        create: true
         marker: "# {mark} ANSIBLE MANAGED - workstation-devops shell-personal"
         block: "{{ lookup('template', 'shell_personal.zsh.j2') }}"
         insertafter: EOF

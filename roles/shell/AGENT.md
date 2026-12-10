@@ -12,7 +12,7 @@ Deploys Ansible `blockinfile` sections into `~/.zshrc`. Common block always (whe
 | Variable | Required | Default | Notes |
 | -------- | -------- | ------- | ----- |
 | `shell_enabled` | no | `true` | Role-level off switch |
-| `personal_aws_region` / `personal_tf_state_bucket` | personal only | `us-west-2` / `mccleaton-tfstate` | `shell_personal.zsh.j2`. No `AWS_PROFILE` default on purpose (break-glass profile is chosen explicitly) |
+| `personal_aws_region` | personal only | `us-west-2` | `shell_personal.zsh.j2`. No `AWS_PROFILE` default on purpose (break-glass profile is chosen explicitly). No Terraform state-bucket export either: it was only for laptop Terraform, retired in LAB-1227 |
 | `personal_vault_cluster` | personal only | `specterrealm` | Sets `VAULT_CLUSTER` only when `VAULT_ADDR` is already set |
 | `work_username` | work block | chezmoi identity | `TELEPORT_LOGIN`, `CONFLUENCE_USER` |
 | `work_gh_user` | work block | `{{ work_username }}_adobe` | `~/Projects/.envrc` `GH_TOKEN` |
@@ -23,7 +23,7 @@ Deploys Ansible `blockinfile` sections into `~/.zshrc`. Common block always (whe
 | ---- | ------------ |
 | `tasks/main.yml` | `blockinfile` into `~/.zshrc`; work also writes `~/Projects/.envrc` |
 | `templates/shell_common.zsh.j2` | PATH, `mytools`, guarded `starship init` |
-| `templates/shell_personal.zsh.j2` | `AWS_REGION` / `TF_STATE_BUCKET_NAME` defaults + `VAULT_CLUSTER` default (no `AWS_PROFILE`) |
+| `templates/shell_personal.zsh.j2` | `AWS_REGION` default + `VAULT_CLUSTER` default (no `AWS_PROFILE`, no Terraform state-bucket export) |
 | `templates/shell_work.zsh.j2` | Teleport/Confluence + `vssh` |
 
 ## Conventions

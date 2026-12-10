@@ -23,7 +23,7 @@
       loop_control:
         label: "{{ item.item.dest }}"
       when:
-        - dry_run | default(false) | bool
+        - workstation_preview | default(false) | bool
         - not item.stat.exists
 
     - name: Clone atlassian CLI repos
@@ -67,6 +67,7 @@
       loop_control:
         label: "{{ item.item.dest }}"
       changed_when: false
+      check_mode: false
       failed_when: false
       when:
         - not (dry_run | default(false) | bool)

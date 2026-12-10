@@ -78,7 +78,7 @@
   loop_control:
     label: "{{ item.item.dest }}"
   when:
-    - dry_run | default(false) | bool
+    - workstation_preview | default(false) | bool
     - not item.stat.exists
 
 # ansible.builtin.git always checks out init.defaultBranch (e.g. Main) after clone;
@@ -165,6 +165,7 @@
     label: "{{ item.item.dest }}"
   when:
     - not (dry_run | default(false) | bool)
+    - not ansible_check_mode  # the clone above does not run in check mode, so there is no directory to run in
     - not item.stat.exists
     - item.item.install_cmd is defined
   changed_when: true
@@ -192,6 +193,7 @@
   loop_control:
     label: "{{ item.item.dest }}"
   changed_when: false
+  check_mode: false
   when:
     - not (dry_run | default(false) | bool)
     - item.stat.exists
