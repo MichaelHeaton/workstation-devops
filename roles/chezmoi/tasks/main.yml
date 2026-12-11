@@ -18,7 +18,7 @@
   ansible.builtin.debug:
     msg: "Would install chezmoi via {{ 'Homebrew' if ansible_facts['os_family'] == 'Darwin' else 'get.chezmoi.io script' }}"
   when:
-    - dry_run | default(false) | bool
+    - workstation_preview | default(false) | bool
     - not chezmoi_present.stat.exists
 
 - name: Install chezmoi via Homebrew (macOS)
@@ -59,7 +59,7 @@
   ansible.builtin.debug:
     msg: "Would create ~/.config/chezmoi/chezmoi.yaml and apply dotfiles from {{ playbook_dir }}/dotfiles"
   when:
-    - dry_run | default(false) | bool
+    - workstation_preview | default(false) | bool
     - not chezmoi_available | default(false) | bool
 
 - name: Ensure chezmoi config directory exists
@@ -91,9 +91,19 @@
     PATH: "{{ brew_prefix }}/bin:{{ ansible_facts['env']['HOME'] }}/.local/bin:{{ ansible_facts['env']['PATH'] }}"
   register: chezmoi_diff
   changed_when: false
+  check_mode: false
   when:
     - not (dry_run | default(false) | bool)
     - chezmoi_available | default(false) | bool
+
+- name: Show pending chezmoi dotfile changes (check mode)
+  ansible.builtin.debug:
+    msg: "{{ chezmoi_diff.stdout_lines if chezmoi_diff.stdout_lines | length > 0 else 'chezmoi: dotfiles already match' }}"
+  when:
+    - ansible_check_mode
+    - not (dry_run | default(false) | bool)
+    - chezmoi_available | default(false) | bool
+    - chezmoi_diff.stdout_lines is defined
 
 - name: Apply chezmoi dotfiles from repo
   ansible.builtin.command:

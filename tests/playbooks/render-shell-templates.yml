@@ -9,7 +9,6 @@
   vars:
     workstation_profile: personal
     personal_aws_region: us-west-2
-    personal_tf_state_bucket: test-tfstate-bucket
     personal_vault_cluster: specterrealm
     workstation_tags:
       - home
@@ -91,8 +90,10 @@
           - shell_personal_body is not search('export AWS_PROFILE')
           - "'platform_bootstrap()' not in shell_personal_body"
           - "'cvmtb()' not in shell_personal_body"
+          - "'TF_STATE_BUCKET_NAME' not in shell_personal_body"
+          - "'platform_bootstrap' not in shell_personal_body"
           - "'export AWS_REGION=' in shell_personal_body"
-        fail_msg: shell_personal.zsh.j2 must not export AWS_PROFILE or define platform_bootstrap/cvmtb helpers
+        fail_msg: shell_personal.zsh.j2 must not export AWS_PROFILE or TF_STATE_BUCKET_NAME, or mention platform_bootstrap/cvmtb helpers (LAB-1227, LAB-1231)
       vars:
         shell_personal_body: "{{ shell_personal_rendered.content | b64decode }}"
 

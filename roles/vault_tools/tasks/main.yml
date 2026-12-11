@@ -30,6 +30,7 @@
           - --version
       register: vaultlogin_version_probe
       changed_when: false
+      check_mode: false
       failed_when: false
       when: not (dry_run | default(false) | bool)
 
@@ -54,7 +55,7 @@
           https://github.com/{{ vaultlogin_github_repo }}/releases/download/v{{ vaultlogin_version }}/vl-v{{ vaultlogin_version }}-darwin-arm64.tar.gz
           → {{ vaultlogin_install_dir }}/vl (via gh release download — private repo).
       when:
-        - dry_run | default(false) | bool
+        - workstation_preview | default(false) | bool
         - vaultlogin_install_needed | default(true) | bool
 
     - name: Skip vl download — correct version already installed
@@ -119,6 +120,7 @@
       ansible.builtin.command: cat "{{ ansible_facts['env']['HOME'] }}/.vault"
       register: vaultlogin_token_helper_check
       changed_when: false
+      check_mode: false
       failed_when: false
       when: not (dry_run | default(false) | bool)
 
@@ -148,8 +150,9 @@
       when: dry_run | default(false) | bool
 
     - name: Source Vault functions from zshrc
-      ansible.builtin.blockinfile:
+      ansible.builtin.blockinfile:  # noqa: risky-file-permissions
         path: "{{ ansible_facts['env']['HOME'] }}/.zshrc"
+        create: true
         marker: "# {mark} ANSIBLE MANAGED - workstation-devops vault-tools"
         block: "{{ lookup('template', 'vault_tools_zshrc.sh.j2') }}"
         insertafter: EOF

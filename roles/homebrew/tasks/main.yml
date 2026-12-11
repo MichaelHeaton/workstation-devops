@@ -45,12 +45,14 @@
       ansible.builtin.command: "{{ brew_bin }} list --formula"
       register: brew_formulae
       changed_when: false
+      check_mode: false
       when: homebrew_available | bool
 
     - name: List installed Homebrew casks
       ansible.builtin.command: "{{ brew_bin }} list --cask"
       register: brew_casks
       changed_when: false
+      check_mode: false
       when: homebrew_available | bool
 
     - name: Check formula CLIs on PATH
@@ -61,6 +63,7 @@
       register: formula_cli_checks
       failed_when: false
       changed_when: false
+      check_mode: false
 
     - name: Record formulae satisfied via PATH
       ansible.builtin.set_fact:
@@ -97,7 +100,7 @@
         msg: "Would install formula: {{ item }}"
       loop: "{{ homebrew_formulae_to_install }}"
       when:
-        - dry_run | default(false) | bool
+        - workstation_preview | default(false) | bool
         - homebrew_install_packages | default(true) | bool
         - homebrew_available | bool
 
@@ -108,7 +111,7 @@
           to install Homebrew — profile has homebrew_install_packages=false.
       loop: "{{ homebrew_formulae_to_install }}"
       when:
-        - dry_run | default(false) | bool
+        - workstation_preview | default(false) | bool
         - not (homebrew_install_packages | default(true) | bool)
         - not (homebrew_available | bool)
 
@@ -119,7 +122,7 @@
           Run make deps or install manually.
       loop: "{{ homebrew_formulae_to_install }}"
       when:
-        - dry_run | default(false) | bool
+        - workstation_preview | default(false) | bool
         - homebrew_install_packages | default(true) | bool
         - not (homebrew_available | bool)
 
@@ -201,7 +204,7 @@
         msg: "Would install cask: {{ item }}"
       loop: "{{ homebrew_casks_brew_to_install | default([]) }}"
       when:
-        - dry_run | default(false) | bool
+        - workstation_preview | default(false) | bool
         - homebrew_install_packages | default(true) | bool
         - homebrew_available | bool
 
@@ -212,7 +215,7 @@
           (ansible become runs /usr/sbin/installer — make apply prompts for sudo)
       loop: "{{ homebrew_casks_pkg_to_install | default([]) }}"
       when:
-        - dry_run | default(false) | bool
+        - workstation_preview | default(false) | bool
         - homebrew_install_packages | default(true) | bool
         - homebrew_available | bool
 
@@ -306,7 +309,7 @@
       loop_control:
         label: "{{ item.item.name }}"
       when:
-        - dry_run | default(false) | bool
+        - workstation_preview | default(false) | bool
         - not item.stat.exists | default(false)
 
     - name: Install Go binaries
@@ -329,6 +332,7 @@
       register: uv_tool_checks
       failed_when: false
       changed_when: false
+      check_mode: false
 
     - name: Show uv tools that would be installed (dry-run)
       ansible.builtin.debug:
@@ -337,7 +341,7 @@
       loop_control:
         label: "{{ item.item.name }}"
       when:
-        - dry_run | default(false) | bool
+        - workstation_preview | default(false) | bool
         - item.rc != 0
 
     - name: Install missing uv tools
@@ -355,6 +359,7 @@
       register: mas_account
       failed_when: false
       changed_when: false
+      check_mode: false
       when:
         - homebrew_mas_enabled | default(false) | bool
         - homebrew_mas_apps | length > 0
@@ -386,6 +391,7 @@
         executable: /bin/bash
       register: mas_installed_ids
       changed_when: false
+      check_mode: false
       when:
         - homebrew_mas_enabled | default(false) | bool
         - mas_install_ready | default(false) | bool
@@ -426,7 +432,7 @@
           Skipping Mac App Store installs — mas account not ready
           (sign in to App Store or set homebrew_mas_enabled=false).
       when:
-        - dry_run | default(false) | bool
+        - workstation_preview | default(false) | bool
         - homebrew_mas_enabled | default(false) | bool
         - homebrew_mas_apps | length > 0
         - not (mas_install_ready | default(false) | bool)
@@ -438,7 +444,7 @@
       loop_control:
         label: "{{ item.name }}"
       when:
-        - dry_run | default(false) | bool
+        - workstation_preview | default(false) | bool
         - homebrew_mas_enabled | default(false) | bool
         - mas_install_ready | default(false) | bool
         - item.id not in homebrew_mas_satisfied_ids | default([])
@@ -461,7 +467,7 @@
       ansible.builtin.command: "{{ brew_bin }} update"
       register: brew_update
       failed_when: false
-      changed_when: brew_update.rc == 0
+      changed_when: brew_update.rc == 0 and 'Already up-to-date' not in (brew_update.stdout | default(''))
       when:
         - not (dry_run | default(false) | bool)
         - homebrew_available | bool

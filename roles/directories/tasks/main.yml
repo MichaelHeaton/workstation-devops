@@ -44,6 +44,7 @@
     label: "{{ item.name }}"
   register: current_finder_tags
   changed_when: false
+  check_mode: false
   when: is_mac | bool
 
 - name: Show Finder tags that would be synced (dry-run)
@@ -57,7 +58,7 @@
   loop_control:
     label: "{{ item.item.name }}"
   when:
-    - dry_run | default(false) | bool
+    - workstation_preview | default(false) | bool
     - is_mac | bool
     - item.item.name in (dir_state.results | selectattr('stat.exists') | map(attribute='item.name') | list)
     - resolved_finder_tags[item.item.name] != (item.stdout | default('') | trim)

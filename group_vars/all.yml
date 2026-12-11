@@ -170,3 +170,11 @@ is_mac: "{{ ansible_facts['os_family'] == 'Darwin' }}"
 is_linux: "{{ ansible_facts['os_family'] == 'Debian' or ansible_facts['os_family'] == 'RedHat' }}"
 brew_prefix: "{{ '/opt/homebrew' if ansible_facts['machine'] == 'arm64' else '/usr/local' }}"
 brew_bin: "{{ brew_prefix }}/bin/brew"
+
+# --- Preview (dry-run and check mode) ----------------------------------------
+
+# True for `make dry-run` (dry_run=true) and for `--check` runs. "(dry-run)" display tasks whose real
+# task is a command (which Ansible skips in check mode) key off this, so a check run still lists the
+# installs and clones it would do. Write tasks stay gated on dry_run only: under --check they run in
+# Ansible's own check mode and report their real diff.
+workstation_preview: "{{ (dry_run | default(false) | bool) or ansible_check_mode }}"

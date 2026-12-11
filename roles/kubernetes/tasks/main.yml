@@ -37,6 +37,7 @@
           - --version
       register: kubelogin_managed_version_probe
       changed_when: false
+      check_mode: false
       failed_when: false
       when: not (dry_run | default(false) | bool)
 
@@ -59,6 +60,7 @@
       ansible.builtin.command: command -v kubectl
       register: kubernetes_kubectl_check
       changed_when: false
+      check_mode: false
       failed_when: false
 
     - name: Remind when kubectl is missing
@@ -72,6 +74,7 @@
       ansible.builtin.command: "{{ brew_bin }} list kubelogin"
       register: kubernetes_brew_kubelogin
       changed_when: false
+      check_mode: false
       failed_when: false
       when:
         - ansible_facts['os_family'] == 'Darwin'
@@ -94,7 +97,7 @@
           https://github.com/{{ kubelogin_github_repo }}/releases/download/v{{ kubelogin_version }}/{{ kubelogin_zip_asset }}
           → {{ kubelogin_install_dir }}/kubelogin (+ kubectl-oidc_login symlink).
       when:
-        - dry_run | default(false) | bool
+        - workstation_preview | default(false) | bool
         - kubelogin_install_needed | default(true) | bool
 
     - name: Skip kubelogin download — correct version already installed
